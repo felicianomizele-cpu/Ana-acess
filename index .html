@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>SecureAccess Pro | Controle de Acesso Bluetooth</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #0B1120 0%, #0F172A 100%);
+            padding: 24px 20px;
+            min-height: 100vh;
+        }
+
+        /* container principal */
+        .dashboard {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* cabeçalho profissional */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+            border-bottom: 1px solid rgba(56, 189, 248, 0.3);
+            padding-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38BDF8, #818CF8);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        h1::before {
+            content: "🔐";
+            font-size: 2rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #38BDF8;
+        }
+
+        .badge {
+            background: #1E293B;
+            padding: 6px 14px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: #94A3B8;
+            border: 1px solid #334155;
+        }
+
+        /* grade responsiva */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 24px;
+            margin-bottom: 32px;
+        }
+
+        /* cards com vidro e bordas elegantes */
+        .card {
+            background: rgba(30, 41, 59, 0.75);
+            backdrop-filter: blur(2px);
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid rgba(71, 85, 105, 0.5);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.4);
+            transition: all 0.25s ease;
+        }
+
+        .card:hover {
+            border-color: #38BDF880;
+            box-shadow: 0 20px 30px -12px rgba(56, 189, 248, 0.2);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 22px;
+            border-left: 4px solid #38BDF8;
+            padding-left: 14px;
+        }
+
+        .card-header h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #F1F5F9;
+        }
+
+        .card-header i {
+            font-size: 1.6rem;
+        }
+
+        /* formulários */
+        .input-group {
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600;
+            color: #94A3B8;
+            margin-bottom: 6px;
+        }
+
+        input, .datetime-input {
+            width: 100%;
+            padding: 14px 16px;
+            background: #0F172A;
+            border: 1.5px solid #334155;
+            border-radius: 20px;
+            font-size: 0.95rem;
+            color: #F8FAFC;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        input:focus, .datetime-input:focus {
+            border-color: #38BDF8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(95deg, #2563EB, #38BDF8);
+            border: none;
+            border-radius: 40px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            color: #0F172A;
+            cursor: pointer;
+            transition: transform 0.1s, filter 0.2s;
+            margin-top: 8px;
+            letter-spacing: 0.3px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        button:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(95deg, #2D3A5E, #1E293B);
+            color: #CBD5E1;
+            border: 1px solid #475569;
+        }
+
+        .status-area {
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 20px;
+            background: rgba(15, 23, 42, 0.7);
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-align: center;
+        }
+
+        .success {
+            color: #4ADE80;
+            background: #14532D30;
+            padding: 8px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .error {
+            color: #F87171;
+            background: #7F1D1D30;
+            padding: 8px 12px;
+            border-radius: 40px;
+            display: inline-block;
+            width: 100%;
+            font-weight: 600;
+        }
+
+        .warning {
+            color: #FBBF24;
+        }
+
+        /* tabela histórica */
+        .history-section {
+            background: #0F172A80;
+            border-radius: 28px;
+            padding: 24px;
+            border: 1px solid #334155;
+            backdrop-filter: blur(2px);
+        }
+
+        .history-section h3 {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #E2E8F0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border-radius: 24px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 14px 12px;
+            background: #1E293B;
+            color: #94A3B8;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #334155;
+            color: #CBD5E1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .status-allowed {
+            background: #22C55E20;
+            color: #4ADE80;
+            border: 1px solid #22C55E50;
+        }
+
+        .status-denied {
+            background: #EF444420;
+            color: #F87171;
+            border: 1px solid #EF444450;
+        }
+
+        .footer-note {
+            margin-top: 28px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 720px) {
+            body {
+                padding: 16px;
+            }
+            .card-header h2 {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="dashboard">
+    <div class="header">
+        <h1>SecureAccess Pro</h1>
+        <div class="badge">🔄 Bluetooth Smart Lock • v2.0</div>
+    </div>
+
+    <div class="grid">
+        <!-- Card Cadastro -->
+        <div class="card">
+            <div class="card-header">
+                <span style="font-size: 28px;">👤</span>
+                <h2>Cadastrar Credencial</h2>
+            </div>
+            <div class="input-group">
+                <label>Nome completo</label>
+                <input type="text" id="nome" placeholder="Ex: Ana Carolina Silva" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>ID Bluetooth (MAC / UUID)</label>
+                <input type="text" id="bluetooth" placeholder="XX:XX:XX:XX:XX:XX ou código único">
+            </div>
+            <button onclick="cadastrarPessoa()">➕ Registrar Pessoa</button>
+        </div>
+
+        <!-- Card Agendamento Avançado -->
+        <div class="card">
+            <div class="card-header">
+                <span style="font-size: 28px;">📅</span>
+                <h2>Agendar Acesso</h2>
+            </div>
+            <div class="input-group">
+                <label>Nome da pessoa</label>
+                <input type="text" id="agendarNome" placeholder="Digite o nome exato" autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>Data e Hora da Entrada</label>
+                <input type="datetime-local" id="horaEntrada" class="datetime-input">
+            </div>
+            <button onclick="agendarAcesso()">📌 Criar Agendamento</button>
+            <div id="agendamentoFeedback" class="status-area" style="display:none;"></div>
+        </div>
+
+        <!-- Card Bluetooth e Controle -->
+        <div class="card">
+            <div class="card-header">
+                <span style="font-size: 28px;">📡</span>
+                <h2>Gateway Bluetooth</h2>
+            </div>
+            <button onclick="conectarBluetooth()" style="background:linear-gradient(95deg,#1E2A47,#0F172A); color:#38BDF8;">🔗 Parear Dispositivo</button>
+            <div id="bluetoothStatus" class="status-area">
+                <span style="color:#64748B;">⚡ Nenhum dispositivo conectado</span>
+            </div>
+            <div class="input-group" style="margin-top: 18px;">
+                <label>Solicitar entrada (autenticação por nome)</label>
+                <input type="text" id="entradaNome" placeholder="Nome cadastrado" autocomplete="off">
+            </div>
+            <button onclick="verificarEntrada()" style="background: linear-gradient(95deg, #059669, #10B981);">🚪 Validar e Abrir Porta</button>
+            <div id="resultado" class="status-area"></div>
+        </div>
+    </div>
+
+    <!-- Card extra: lista de pessoas cadastradas (status) -->
+    <div class="grid" style="margin-top: -8px;">
+        <div class="card">
+            <div class="card-header">
+                <span>📋</span>
+                <h2>Pessoas Autorizadas</h2>
+            </div>
+            <div id="listaPessoasPreview" style="font-size:0.85rem; color:#CBD5E1; max-height:140px; overflow-y:auto;">
+                Nenhum cadastro ainda.
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>⏳</span>
+                <h2>Próximos Agendamentos</h2>
+            </div>
+            <div id="listaAgendamentosPreview" style="font-size:0.85rem; color:#CBD5E1; max-height:140px; overflow-y:auto;">
+                Nenhum agendamento.
+            </div>
+        </div>
+    </div>
+
+    <!-- Histórico de acessos -->
+    <div class="history-section">
+        <h3>📜 Histórico de Transações</h3>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr><th>Pessoa</th><th>Horário da solicitação</th><th>Status</th><th>Motivo</th></tr>
+                </thead>
+                <tbody id="historico"></tbody>
+            </table>
+        </div>
+    </div>
+    <div class="footer-note">
+        ⚡ Integração Bluetooth simulada • Sistema de acesso baseado em agendamento com janela de tolerância (±10 minutos)
+    </div>
+</div>
+
+<script>
+    // ======================== ESTRUTURA DE DADOS PROFISSIONAL ========================
+    let pessoas = [];           // { nome, bluetoothId, createdAt }
+    let agendamentos = [];      // { nome, horaISO, timestamp }
+    let historico = [];         // { nome, horaStr, status, motivoDetalhado }
+
+    // Helper para atualizar previews laterais
+    function atualizarPreviews() {
+        // Preview pessoas
+        const previewDiv = document.getElementById("listaPessoasPreview");
+        if(pessoas.length === 0) {
+            previewDiv.innerHTML = "<span style='color:#64748B;'>📭 Nenhum cadastro ainda.</span>";
+        } else {
+            let html = `<ul style="margin:0; padding-left:1.2rem; list-style-type:circle;">`;
+            pessoas.forEach(p => {
+                html += `<li style="margin-bottom:6px;"><strong>${escapeHtml(p.nome)}</strong> <span style="color:#38BDF8;">ID: ${escapeHtml(p.bluetoothId.substring(0,14))}${p.bluetoothId.length >14 ? '…' : ''}</span></li>`;
+            });
+            html += `</ul>`;
+            previewDiv.innerHTML = html;
+        }
+
+        // Preview agendamentos (próximos)
+        const agendaDiv = document.getElementById("listaAgendamentosPreview");
+        if(agendamentos.length === 0) {
+            agendaDiv.innerHTML = "<span style='color:#64748B;'>📌 Nenhum agendamento futuro.</span>";
+        } else {
+            let sorted = [...agendamentos].sort((a,b) => a.timestamp - b.timestamp);
+            let html = `<div style="display:flex; flex-direction:column; gap:6px;">`;
+            sorted.slice(0,5).forEach(ag => {
+                let dataFormatada = new Date(ag.horaISO).toLocaleString('pt-BR');
+                html += `<div style="background:#0F172A; border-radius:14px; padding:6px 10px;">
+                            <span style="font-weight:600;">${escapeHtml(ag.nome)}</span> 
+                            <span style="color:#94A3B8; font-size:0.7rem;">➜ ${dataFormatada}</span>
+                         </div>`;
+            });
+            html += `</div>`;
+            agendaDiv.innerHTML = html;
+        }
+    }
+
+    // Função de escape simples para evitar XSS básico
+    function escapeHtml(str) {
+        if(!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if(m === '&') return '&amp;';
+            if(m === '<') return '&lt;';
+            if(m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    // Cadastrar pessoa (com validações e feedback)
+    window.cadastrarPessoa = function() {
+        let nome = document.getElementById("nome").value.trim();
+        let bluetooth = document.getElementById("bluetooth").value.trim();
+
+        if(nome === "" || bluetooth === "") {
+            mostrarAlertaTemporario("Preencha NOME e ID Bluetooth corretamente.", "error");
+            return;
+        }
+
+        // Verifica duplicata de nome (evita confusão)
+        const existeNome = pessoas.some(p => p.nome.toLowerCase() === nome.toLowerCase());
+        if(existeNome) {
+            mostrarAlertaTemporario(`Já existe uma pessoa com o nome "${nome}". Use outro nome ou remova o antigo.`, "error");
+            return;
+        }
+
+        pessoas.push({
+            nome: nome,
+            bluetoothId: bluetooth,
+            createdAt: new Date().toISOString()
+        });
+
+        // Limpar inputs
+        document.getElementById("nome").value = "";
+        document.getElementById("bluetooth").value = "";
+        
+        mostrarAlertaTemporario(`✅ ${escapeHtml(nome)} cadastrado(a) com sucesso!`, "success");
+        atualizarPreviews();
+    };
+
+    // Agendar acesso com data/hora robusta
+    window.agendarAcesso = function() {
+        let nome = document.getElementById("agendarNome").value.trim();
+        let horaRaw = document.getElementById("horaEntrada").value;
+
+        if(nome === "" || horaRaw === "") {
+            mostrarAlertaTemporario("Preencha o nome e a data/hora de acesso.", "error");
+            return;
+        }
+
+        // Verificar se pessoa existe no sistema
+        const pessoaExiste = pessoas.some(p => p.nome.toLowerCase() === nome.toLowerCase());
+        if(!pessoaExiste) {
+            mostrarAlertaTemporario(`Pessoa "${escapeHtml(nome)}" não está cadastrada. Cadastre antes de agendar.`, "error");
+            return;
+        }
+
+        const dataAgendada = new Date(horaRaw);
+        if(isNaN(dataAgendada.getTime())) {
+            mostrarAlertaTemporario("Data/hora inválida. Use o formato correto.", "error");
+            return;
+        }
+
+        const agora = new Date();
+        if(dataAgendada < agora) {
+            mostrarAlertaTemporario("Não é possível agendar no passado. Escolha uma data futura.", "error");
+            return;
+        }
+
+        // Evita agendamento duplicado para a mesma pessoa no mesmo minuto (apenas melhoria)
+        const jaAgendado = agendamentos.some(a => a.nome.toLowerCase() === nome.toLowerCase() && Math.abs(a.timestamp - dataAgendada.getTime()) < 60000);
+        if(jaAgendado) {
+            mostrarAlertaTemporario("Já existe um agendamento para esta pessoa neste horário aproximado.", "warning");
+            return;
+        }
+
+        agendamentos.push({
+            nome: nome,
+            horaISO: horaRaw,
+            timestamp: dataAgendada.getTime()
+        });
+
+        document.getElementById("agendarNome").value = "";
+        document.getElementById("horaEntrada").value = "";
+        
+        mostrarAlertaTemporario(`📅 Acesso agendado para ${escapeHtml(nome)} em ${dataAgendada.toLocaleString('pt-BR')}`, "success");
+        atualizarPreviews();
+    };
+
+    // Bluetooth (Web Bluetooth API profissional com fallback elegante)
+    window.conectarBluetooth = async function() {
+        const statusDiv = document.getElementById("bluetoothStatus");
+        if (!navigator.bluetooth) {
+            statusDiv.innerHTML = "<span class='error'>❌ Seu navegador não suporta Web Bluetooth. Use Chrome/Edge/Android para pareamento real.</span>";
+            return;
+        }
+        try {
+            statusDiv.innerHTML = "<span style='color:#FBBF24;'>🔄 Procurando dispositivos Bluetooth...</span>";
+            const device = await navigator.bluetooth.requestDevice({
+                acceptAllDevices: true,
+                optionalServices: [] // escaneamento simples
+            });
+            if(device && device.name) {
+                statusDiv.innerHTML = `<span class='success'>✅ Conectado a: ${escapeHtml(device.name)} | ID: ${device.id || 'desconhecido'}</span>`;
+                // Simula gravação de log
+                adicionarHistoricoInterno("Sistema", "Gateway pareado com sucesso", "Permitido", "Conexão Bluetooth estabelecida");
+            } else {
+                statusDiv.innerHTML = `<span class='success'>🔗 Dispositivo pareado (sem nome) | modo monitor ativo</span>`;
+            }
+        } catch(err) {
+            console.error(err);
+            let msg = err.message || "Usuário cancelou ou erro de pareamento.";
+            statusDiv.innerHTML = `<span class='error'>⚠️ Falha na conexão: ${msg}</span>`;
+        }
+    };
+
+    // Função auxiliar para adicionar ao histórico com motivo
+    function adicionarHistoricoInterno(nome, horaCustom, statusTexto, motivo) {
+        let horarioDisplay = horaCustom || new Date().toLocaleString('pt-BR');
+        historico.unshift({   // insere no início (mais recente)
+            nome: nome,
+            horaStr: horarioDisplay,
+            status: statusTexto,
+            motivo: motivo
+        });
+        if(historico.length > 50) historico.pop();
+        atualizarHistoricoUI();
+    }
+
+    // Função principal de verificação de entrada (inteligente)
+    window.verificarEntrada = function() {
+        let nomeSolicitacao = document.getElementById("entradaNome").value.trim();
+        const resultadoDiv = document.getElementById("resultado");
+
+        if(nomeSolicitacao === "") {
+            resultadoDiv.innerHTML = "<span class='error'>Digite o nome da pessoa para solicitar entrada.</span>";
+            return;
+        }
+
+        const pessoaEncontrada = pessoas.find(p => p.nome.toLowerCase() === nomeSolicitacao.toLowerCase());
+
+        if(!pessoaEncontrada) {
+            resultadoDiv.innerHTML = "<span class='error'>❌ ACESSO NEGADO: Pessoa não cadastrada no sistema.</span>";
+            adicionarHistoricoInterno(nomeSolicitacao, new Date().toLocaleString('pt-BR'), "Negado", "Credencial não cadastrada");
+            return;
+        }
+
+        const agoraMs = new Date().getTime();
+        let autorizado = false;
+        let motivo = "Nenhum agendamento encontrado";
+
+        // Filtra agendamentos para essa pessoa
+        const agendamentosPessoa = agendamentos.filter(a => a.nome.toLowerCase() === nomeSolicitacao.toLowerCase());
+
+        if(agendamentosPessoa.length === 0) {
+            autorizado = false;
+            motivo = "Sem agendamento ativo para esta pessoa.";
+        } else {
+            // Verifica se existe algum agendamento dentro da janela de tolerância de ±10 minutos (600000 ms)
+            for(let ag of agendamentosPessoa) {
+                const diffMs = Math.abs(agoraMs - ag.timestamp);
+                const diffMinutos = diffMs / 60000;
+                if(diffMinutos <= 10) {
+                    autorizado = true;
+                    motivo = `Agendamento ativo (tolerância de ${Math.abs(diffMinutos).toFixed(1)} min)`;
+                    // Remove o agendamento após uso? Regra profissional: mantemos para histórico, mas opcionalmente poderíamos remover
+                    // A política mais segura: manter agendamento, mas permitir apenas uma vez? Vamos manter para evitar múltiplos acessos indevidos
+                    // Porém, para simular bom comportamento, faremos o agendamento ser consumido (apenas uma vez) - Regra de segurança!
+                    // Removemos o agendamento após uso bem-sucedido para evitar reutilização infinita.
+                    const index = agendamentos.findIndex(a => a === ag);
+                    if(index !== -1) agendamentos.splice(index,1);
+                    break;
+                }
+            }
+            if(!autorizado) {
+                // Se há agendamento mas fora da janela
+                const agendamentosProximos = agendamentosPessoa.map(ag => new Date(ag.timestamp).toLocaleString('pt-BR')).join(", ");
+                motivo = `Horário fora da janela permitida (±10min). Agendado(s): ${agendamentosProximos || "N/A"}`;
+            }
+        }
+
+        if(autorizado) {
+            resultadoDiv.innerHTML = "<span class='success'>✅ ACESSO LIBERADO 🔓 Porta destravada com sucesso.</span>";
+            adicionarHistoricoInterno(pessoaEncontrada.nome, new Date().toLocaleString('pt-BR'), "Permitido", motivo);
+            // Simular alerta sonoro/sucesso
+        } else {
+            resultadoDiv.innerHTML = `<span class='error'>⛔ ACESSO NEGADO: ${motivo}</span>`;
+            adicionarHistoricoInterno(pessoaEncontrada.nome, new Date().toLocaleString('pt-BR'), "Negado", motivo);
+        }
+
+        // Atualizar preview de agendamentos após possível remoção
+        atualizarPreviews();
+        document.getElementById("entradaNome").value = "";
+    };
+
+    // Atualizar tabela de histórico com detalhes extras
+    function atualizarHistoricoUI() {
+        const tbody = document.getElementById("historico");
+        tbody.innerHTML = "";
+        if(historico.length === 0) {
+            tbody.innerHTML = "<tr><td colspan='4' style='text-align:center; color:#64748B;'>Nenhum acesso registrado</td></tr>";
+            return;
+        }
+        historico.forEach(item => {
+            const row = tbody.insertRow();
+            const cellNome = row.insertCell(0);
+            const cellHora = row.insertCell(1);
+            const cellStatus = row.insertCell(2);
+            const cellMotivo = row.insertCell(3);
+            cellNome.textContent = item.nome;
+            cellHora.textContent = item.horaStr;
+            cellStatus.innerHTML = item.status === "Permitido" 
+                ? "<span class='status-badge status-allowed'>🔓 Permitido</span>" 
+                : "<span class='status-badge status-denied'>🔒 Negado</span>";
+            cellMotivo.textContent = item.motivo || (item.status === "Permitido" ? "Agendamento válido" : "Restrição de acesso");
+            cellMotivo.style.fontSize = "0.75rem";
+            cellMotivo.style.color = "#94A3B8";
+        });
+    }
+
+    function mostrarAlertaTemporario(mensagem, tipo) {
+        // feedback visual dinâmico usando elemento temporário em cards
+        const feedbackElement = document.createElement("div");
+        feedbackElement.className = `status-area ${tipo === "success" ? "success" : (tipo === "error" ? "error" : "warning")}`;
+        feedbackElement.innerText = mensagem;
+        feedbackElement.style.position = "fixed";
+        feedbackElement.style.bottom = "20px";
+        feedbackElement.style.right = "20px";
+        feedbackElement.style.zIndex = "999";
+        feedbackElement.style.maxWidth = "280px";
+        feedbackElement.style.backgroundColor = "#1E293B";
+        feedbackElement.style.borderLeft = `5px solid ${tipo === "success" ? "#22C55E" : "#EF4444"}`;
+        feedbackElement.style.boxShadow = "0 10px 25px -5px rgba(0,0,0,0.5)";
+        document.body.appendChild(feedbackElement);
+        setTimeout(() => {
+            feedbackElement.style.opacity = "0";
+            setTimeout(() => feedbackElement.remove(), 400);
+        }, 2800);
+    }
+
+    // Inicialização dos previews
+    function init() {
+        atualizarPreviews();
+        atualizarHistoricoUI();
+        // Dados de exemplo amigáveis (opcional)
+    }
+    init();
+
+    // Limpeza consistente de agendamentos expirados futuramente
+    setInterval(() => {
+        let now = new Date().getTime();
+        let antes = agendamentos.length;
+        agendamentos = agendamentos.filter(ag => ag.timestamp > now - 12*60*60*1000); // remove agendamentos com mais de 12h no passado
+        if(antes !== agendamentos.length) atualizarPreviews();
+    }, 60000);
+</script>
+</body>
+</html>
